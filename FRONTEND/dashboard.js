@@ -191,7 +191,7 @@ async function loadTodos() {
     try {
 
         const response = await fetch(
-            `http://localhost:5000/api/todo/${userEmail}`
+            `https://todo-list-r39w.onrender.com/api/todo/${userEmail}`
         );
 
         const todos =
@@ -262,7 +262,7 @@ addBtn.addEventListener("click", async () => {
     try {
 
         const response = await fetch(
-            "http://localhost:5000/api/todo/add",
+            "https://todo-list-r39w.onrender.com/api/todo/add",
             {
                 method: "POST",
                 headers: {

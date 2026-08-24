@@ -17,7 +17,7 @@ if (loginForm) {
         try {
 
             const response = await fetch(
-                "http://localhost:5000/api/auth/login",
+                "https://todo-list-r39w.onrender.com/api/auth/login",
                 {
                     method: "POST",
                     headers: {
@@ -115,7 +115,7 @@ if (signupForm) {
         try {
 
             const response = await fetch(
-                "http://localhost:5000/api/auth/signup",
+                "https://todo-list-r39w.onrender.com/api/auth/signup",
                 {
                     method: "POST",
                     headers: {
