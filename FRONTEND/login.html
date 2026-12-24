@@ -3,141 +3,82 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <meta name="theme-color" content="#f5f7fb">
+    <meta name="theme-color" content="#7650b5">
     <title>Login | Todo Master</title>
-
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-    <link rel="stylesheet" href="login.css">
+    <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="auth.css">
 </head>
 <body>
-    <main class="auth-layout">
-        <section class="welcome-panel" aria-label="Todo Master introduction">
-            <a class="brand" href="index.html" aria-label="Todo Master home">
-                <span class="brand-mark" aria-hidden="true">
-                    <svg viewBox="0 0 24 24" fill="none">
-                        <path d="M7.5 12.2 10.3 15l6.4-6.5" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"/>
-                        <path d="M19 12v5.2A2.8 2.8 0 0 1 16.2 20H6.8A2.8 2.8 0 0 1 4 17.2V6.8A2.8 2.8 0 0 1 6.8 4H15" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>
-                    </svg>
-                </span>
-                <span>todo<span class="brand-accent">master</span></span>
-            </a>
+    <main class="auth-shell">
+        <a class="home-link" href="index.html" aria-label="Todo Master home">
+            <span class="brand-icon" aria-hidden="true">✓</span>
+            <span>Todo <strong>Master</strong></span>
+        </a>
 
-            <div class="welcome-copy">
-                <span class="eyebrow"><span class="eyebrow-dot"></span> MAKE ROOM FOR WHAT MATTERS</span>
-                <h1>Good things happen when you <span>get things done.</span></h1>
-                <p>Bring your tasks, plans and priorities together. A clearer day starts with one small step.</p>
-            </div>
+        <section class="auth-card" aria-labelledby="page-title">
+            <div class="card-decoration decoration-one"></div>
+            <div class="card-decoration decoration-two"></div>
 
-            <div class="task-preview" aria-label="Example task list preview">
-                <div class="preview-top">
-                    <div>
-                        <span class="preview-label">YOUR DAY, IN FOCUS</span>
-                        <h2>Today’s priorities</h2>
-                    </div>
-                    <span class="preview-date">MY PLAN</span>
-                </div>
-                <div class="preview-progress">
-                    <div class="progress-copy"><span>Daily progress</span><strong>2 of 4 done</strong></div>
-                    <div class="progress-track"><span></span></div>
-                </div>
-                <div class="preview-task completed">
-                    <span class="task-check" aria-hidden="true">✓</span>
-                    <span class="task-text">Review project requirements</span>
-                    <span class="task-tag">DONE</span>
-                </div>
-                <div class="preview-task completed">
-                    <span class="task-check" aria-hidden="true">✓</span>
-                    <span class="task-text">Reply to important emails</span>
-                    <span class="task-tag">DONE</span>
-                </div>
-                <div class="preview-task">
-                    <span class="task-check" aria-hidden="true"></span>
-                    <span class="task-text">Finish today’s priorities</span>
-                    <span class="task-tag upcoming">NEXT</span>
-                </div>
-                <div class="preview-task">
-                    <span class="task-check" aria-hidden="true"></span>
-                    <span class="task-text">Plan tomorrow</span>
-                    <span class="task-tag upcoming">LATER</span>
-                </div>
-                <div class="preview-footer"><span class="sparkle">✦</span> Small steps. Meaningful progress.</div>
-            </div>
+            <div class="auth-content">
+                <a class="mobile-brand" href="index.html">
+                    <span class="brand-icon" aria-hidden="true">✓</span>
+                    <span>Todo <strong>Master</strong></span>
+                </a>
 
-            <p class="panel-footer">A little more focus. A lot more progress.</p>
-        </section>
-
-        <section class="form-panel" aria-label="Login">
-            <div class="mobile-brand">
-                <span class="brand-mark" aria-hidden="true">
-                    <svg viewBox="0 0 24 24" fill="none">
-                        <path d="M7.5 12.2 10.3 15l6.4-6.5" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"/>
-                        <path d="M19 12v5.2A2.8 2.8 0 0 1 16.2 20H6.8A2.8 2.8 0 0 1 4 17.2V6.8A2.8 2.8 0 0 1 6.8 4H15" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>
-                    </svg>
-                </span>
-                <span>todo<span class="brand-accent">master</span></span>
-            </div>
-
-            <div class="login-card">
-                <div class="card-icon" aria-hidden="true">
-                    <svg viewBox="0 0 24 24" fill="none">
-                        <path d="M12 12a4 4 0 1 0 0-8 4 4 0 0 0 0 8Z" stroke="currentColor" stroke-width="1.8"/>
-                        <path d="M4.8 20a7.2 7.2 0 0 1 14.4 0" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>
-                    </svg>
+                <div class="illustration" aria-hidden="true">
+                    <span class="illustration-paper">
+                        <span class="paper-line"></span>
+                        <span class="paper-line short"></span>
+                        <span class="paper-line"></span>
+                        <span class="paper-check">✓</span>
+                    </span>
+                    <span class="illustration-sparkle sparkle-a">✦</span>
+                    <span class="illustration-sparkle sparkle-b">✧</span>
                 </div>
-                <span class="form-kicker">WELCOME BACK</span>
-                <h2>Sign in to your space</h2>
-                <p class="form-subtitle">Pick up where you left off. Your tasks are waiting.</p>
 
-                <form id="loginForm">
-                    <div class="field-group">
+                <p class="eyebrow">YOUR DAY, YOUR WAY</p>
+                <h1 id="page-title">Welcome back</h1>
+                <p class="intro">Sign in to organize your day and keep your progress moving.</p>
+
+                <form id="loginForm" class="auth-form">
+                    <div class="field">
                         <label for="email">Email address</label>
-                        <div class="input-wrap">
-                            <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
-                                <rect x="3.5" y="5" width="17" height="14" rx="2.5" stroke="currentColor" stroke-width="1.7"/>
-                                <path d="m5 7 7 5.5L19 7" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/>
-                            </svg>
-                            <input type="email" id="email" name="email" placeholder="you@example.com" autocomplete="email" required>
+                        <div class="input-frame">
+                            <span class="field-icon" aria-hidden="true">✉</span>
+                            <input type="email" id="email" name="email" placeholder="Enter your email" autocomplete="email" required>
                         </div>
                     </div>
 
-                    <div class="field-group">
+                    <div class="field">
                         <label for="password">Password</label>
-                        <div class="input-wrap">
-                            <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
-                                <rect x="4.5" y="10" width="15" height="10" rx="2.2" stroke="currentColor" stroke-width="1.7"/>
-                                <path d="M8 10V7a4 4 0 1 1 8 0v3" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/>
-                                <path d="M12 14v2" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/>
-                            </svg>
+                        <div class="input-frame">
+                            <span class="field-icon" aria-hidden="true">⌑</span>
                             <input type="password" id="password" name="password" placeholder="Enter your password" autocomplete="current-password" required>
                         </div>
                     </div>
 
-                    <button class="login-button" type="submit">
-                        <span>Sign in</span>
-                        <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
-                            <path d="M5 12h14m-6-6 6 6-6 6" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/>
-                        </svg>
+                    <button class="primary-button" type="submit">
+                        <span>Login to your account</span>
+                        <span class="button-arrow" aria-hidden="true">→</span>
                     </button>
                 </form>
 
-                <div class="signup-prompt">
-                    <span>New to Todo Master?</span>
-                    <a href="signup.html">Create an account</a>
+                <div class="auth-switch">
+                    <span>Don't have an account?</span>
+                    <a href="signup.html">Create account</a>
                 </div>
-                <div class="secure-note">
-                    <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
-                        <path d="M12 3 19 6v5.5c0 4.4-2.9 7.7-7 9.5-4.1-1.8-7-5.1-7-9.5V6l7-3Z" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/>
-                        <path d="m9 12 2 2 4-4" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>
-                    </svg>
-                    Your account stays private and secure
+
+                <div class="security-note">
+                    <span aria-hidden="true">♢</span>
+                    Your tasks are just one secure sign-in away.
                 </div>
             </div>
-            <p class="copyright">© 2026 Todo Master. Make every day count.</p>
         </section>
-    </main>
 
+        <footer class="page-footer">© 2026 Todo Master <span>•</span> Plan clearly. Do more.</footer>
+    </main>
     <script src="script.js"></script>
 </body>
 </html>
