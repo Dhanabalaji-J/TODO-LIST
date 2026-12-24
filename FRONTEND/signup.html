@@ -3,66 +3,91 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Sign Up - Todo Master</title>
-
+    <meta name="theme-color" content="#7650b5">
+    <title>Create Account | Todo Master</title>
     <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet">
-
-    <link rel="stylesheet" href="style.css">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="auth.css">
 </head>
 <body>
-
-<div class="container">
-
-    <div class="logo">
-        📝
-    </div>
-
-    <h1>Create Account</h1>
-
-    <p class="subtitle">
-        Start organizing your tasks efficiently
-    </p>
-
-    <form id="signupForm">
-
-        <input
-        type="text"
-        id="name"
-        placeholder="Full Name"
-        required>
-
-        <input
-        type="email"
-        id="email"
-        placeholder="Email Address"
-        required>
-
-        <input
-        type="password"
-        id="password"
-        placeholder="Create Password"
-        required>
-
-        <button type="submit">
-            Create Account
-        </button>
-
-    </form>
-
-    <div class="link">
-
-        Already have an account?
-
-        <a href="login.html">
-            Login
+    <main class="auth-shell">
+        <a class="home-link" href="index.html" aria-label="Todo Master home">
+            <span class="brand-icon" aria-hidden="true">✓</span>
+            <span>Todo <strong>Master</strong></span>
         </a>
 
-    </div>
+        <section class="auth-card signup-card" aria-labelledby="page-title">
+            <div class="card-decoration decoration-one"></div>
+            <div class="card-decoration decoration-two"></div>
 
-</div>
+            <div class="auth-content">
+                <a class="mobile-brand" href="index.html">
+                    <span class="brand-icon" aria-hidden="true">✓</span>
+                    <span>Todo <strong>Master</strong></span>
+                </a>
 
-<script src="script.js"></script>
+                <div class="illustration signup-illustration" aria-hidden="true">
+                    <span class="illustration-paper">
+                        <span class="paper-line"></span>
+                        <span class="paper-line short"></span>
+                        <span class="paper-line"></span>
+                        <span class="paper-check">+</span>
+                    </span>
+                    <span class="illustration-sparkle sparkle-a">✦</span>
+                    <span class="illustration-sparkle sparkle-b">✧</span>
+                </div>
 
+                <p class="eyebrow">A FRESH START BEGINS HERE</p>
+                <h1 id="page-title">Create your account</h1>
+                <p class="intro">Set up your free account and make every day a little more organized.</p>
+
+                <form id="signupForm" class="auth-form">
+                    <div class="field">
+                        <label for="name">Full name</label>
+                        <div class="input-frame">
+                            <span class="field-icon" aria-hidden="true">♙</span>
+                            <input type="text" id="name" name="name" placeholder="Enter your full name" autocomplete="name" required>
+                        </div>
+                    </div>
+
+                    <div class="field">
+                        <label for="email">Email address</label>
+                        <div class="input-frame">
+                            <span class="field-icon" aria-hidden="true">✉</span>
+                            <input type="email" id="email" name="email" placeholder="Enter your email" autocomplete="email" required>
+                        </div>
+                    </div>
+
+                    <div class="field">
+                        <label for="password">Create password</label>
+                        <div class="input-frame">
+                            <span class="field-icon" aria-hidden="true">⌑</span>
+                            <input type="password" id="password" name="password" placeholder="Create a strong password" autocomplete="new-password" required>
+                        </div>
+                        <p class="field-hint">Use 8+ characters with uppercase, lowercase, a number and a symbol.</p>
+                    </div>
+
+                    <button class="primary-button" type="submit">
+                        <span>Create my account</span>
+                        <span class="button-arrow" aria-hidden="true">→</span>
+                    </button>
+                </form>
+
+                <div class="auth-switch">
+                    <span>Already have an account?</span>
+                    <a href="login.html">Login</a>
+                </div>
+
+                <div class="security-note">
+                    <span aria-hidden="true">♢</span>
+                    Your details are used to keep your tasks in sync.
+                </div>
+            </div>
+        </section>
+
+        <footer class="page-footer">© 2026 Todo Master <span>•</span> Plan clearly. Do more.</footer>
+    </main>
+    <script src="script.js"></script>
 </body>
 </html>
