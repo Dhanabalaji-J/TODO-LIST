@@ -1,57 +1,62 @@
 # Todo List Application
 
-A full-stack task manager built with HTML, CSS, JavaScript, Node.js, Express and MongoDB.
+A full-stack personal task manager built with HTML, CSS, JavaScript, Node.js, Express and MongoDB.
 
 ## Features
-
-- Signup and login with hashed passwords
-- JWT-based login sessions
-- Create tasks with optional deadlines
-- Edit, complete, undo and delete tasks
+- Account signup and login with bcrypt password hashing
+- JWT-based authenticated sessions
+- User-specific task storage
+- Create, edit, complete, undo and delete tasks
 - Search and filter tasks
-- Task statistics and due-today count
-- Email deadline reminders (when email environment variables are configured)
+- Task statistics, progress and due-today count
+- Optional email deadline reminders (24 hours, 3 hours and 15 minutes before a deadline)
 
-## Project structure
-
+## Repository structure
 - `FRONTEND/` — static HTML, CSS and JavaScript
-- `BACKEND/` — Express API, MongoDB models, authentication middleware and reminder service
+- `backend/` — Express API, MongoDB models, JWT middleware and optional reminder service
 
-## Backend environment variables
+The backend directory intentionally uses lowercase `backend`, matching the Render service Root Directory. Linux paths are case-sensitive.
 
-Configure these in the backend hosting service (Render) before deploying:
-
-| Variable | Purpose |
+## Render backend deployment
+| Setting | Value |
 |---|---|
-| `MONGO_URI` | MongoDB connection string |
-| `JWT_SECRET` | Long, random secret used to sign login tokens |
-| `EMAIL` | Gmail address used by the reminder service |
-| `EMAIL_PASSWORD` | Gmail app password used by the reminder service |
+| Runtime | Node |
+| Root Directory | `backend` |
+| Build Command | `npm install` |
+| Start Command | `npm start` |
+| Health Check Path | `/healthz` |
 
-Generate a strong JWT secret; do not commit it to GitHub or put it in frontend code. The JWT secret must remain the same across backend restarts/deploys so existing sessions can continue to be verified until expiry.
+Required environment variables: `MONGO_URI`, `JWT_SECRET`.
 
-The backend start command is `npm start` from the `BACKEND` directory.
+Optional reminder variables: `EMAIL`, `EMAIL_PASSWORD`.
 
-## Authentication and API flow
+Do not commit real secrets or put them in frontend code. Keep the same `JWT_SECRET` across deploys; changing it invalidates existing login sessions.
 
-- `POST /api/auth/signup` creates an account and hashes its password.
-- `POST /api/auth/login` verifies credentials and returns a JWT.
-- Todo API requests require `Authorization: Bearer <token>`.
-- `GET /api/todo/` lists the signed-in user's tasks.
-- `POST /api/todo/add` creates a task.
-- `PATCH /api/todo/:id` updates a task.
-- `DELETE /api/todo/:id` deletes a task.
-
-## Run locally
-
-1. Install Node.js and MongoDB (or use a MongoDB Atlas connection string).
-2. Open a terminal in `BACKEND` and run `npm install`.
-3. Create `BACKEND/.env` with the variables listed above.
+## Local setup
+1. Install Node.js and use MongoDB Atlas or a local MongoDB server.
+2. Open a terminal in `backend/` and run `npm install`.
+3. Copy `.env.example` to `.env` and fill in your own values.
 4. Run `npm start`.
-5. Serve the `FRONTEND` folder using a local static web server (for example, VS Code Live Server).
+5. Serve `FRONTEND/` with a local static server (for example VS Code Live Server). Do not open HTML files using a `file://` URL.
 
-Do not open the HTML files directly with a `file://` URL; use a local web server so browser requests behave consistently.
+## API
+All API paths below are relative to `/api`.
+
+| Method | Path | Access | Purpose |
+|---|---|---|---|
+| POST | `/auth/signup` | Public | Create account |
+| POST | `/auth/login` | Public | Verify credentials and return JWT |
+| GET | `/todo/` | JWT | List signed-in user's tasks |
+| POST | `/todo/add` | JWT | Create task |
+| PATCH | `/todo/:id` | JWT | Edit task or completion |
+| DELETE | `/todo/:id` | JWT | Delete task |
+
+Protected requests must include `Authorization: Bearer <token>`. Task ownership comes from the verified JWT, never a client-supplied email.
+
+## Validation
+Run backend syntax checks from `backend/` with `npm test`.
+
+The `/healthz` endpoint returns HTTP 200 when MongoDB is connected and HTTP 503 otherwise.
 
 ## Author
-
 Dhanabalaji J
