@@ -1,67 +1,62 @@
-#  TODO-LIST Application
+# Todo List Application
 
-My first Full-Stack Development project built after completing a Full-Stack Development course.
+A full-stack personal task manager built with HTML, CSS, JavaScript, Node.js, Express and MongoDB.
 
-##  Features
+## Features
+- Account signup and login with bcrypt password hashing
+- JWT-based authenticated sessions
+- User-specific task storage
+- Create, edit, complete, undo and delete tasks
+- Search and filter tasks
+- Task statistics, progress and due-today count
+- Optional email deadline reminders (24 hours, 3 hours and 15 minutes before a deadline)
 
-- User Signup & Login Authentication
-- Password Encryption using bcrypt
-- Add, Edit and Delete Tasks
-- Mark Tasks as Completed
-- Undo Completed Tasks
-- Search Tasks
-- Filter Tasks (All, Completed, Pending)
-- Due Today Widget
-- Progress Tracking
-- Task Deadlines
-- Email Reminder Notifications
-  - 24 Hours Before Deadline
-  - 3 Hours Before Deadline
-  - 15 Minutes Before Deadline
+## Repository structure
+- `FRONTEND/` — static HTML, CSS and JavaScript
+- `backend/` — Express API, MongoDB models, JWT middleware and optional reminder service
 
-## 🛠️ Technologies Used
+The backend directory intentionally uses lowercase `backend`, matching the Render service Root Directory. Linux paths are case-sensitive.
 
-### Frontend
-- HTML5
-- CSS3
-- JavaScript
+## Render backend deployment
+| Setting | Value |
+|---|---|
+| Runtime | Node |
+| Root Directory | `backend` |
+| Build Command | `npm install` |
+| Start Command | `npm start` |
+| Health Check Path | `/healthz` |
 
-### Backend
-- Node.js
-- Express.js
+Required environment variables: `MONGO_URI`, `JWT_SECRET`.
 
-### Database
-- MongoDB
+Optional reminder variables: `EMAIL`, `EMAIL_PASSWORD`.
 
-### Additional Tools
-- Nodemailer
-- Node Cron
-- bcryptjs
+Do not commit real secrets or put them in frontend code. Keep the same `JWT_SECRET` across deploys; changing it invalidates existing login sessions.
 
-##  Screenshots
+## Local setup
+1. Install Node.js and use MongoDB Atlas or a local MongoDB server.
+2. Open a terminal in `backend/` and run `npm install`.
+3. Copy `.env.example` to `.env` and fill in your own values.
+4. Run `npm start`.
+5. Serve `FRONTEND/` with a local static server (for example VS Code Live Server). Do not open HTML files using a `file://` URL.
 
-(Add project screenshots here)
-<img width="1918" height="966" alt="Screenshot 2026-06-07 111253" src="https://github.com/user-attachments/assets/9e6d3f20-f686-4d0f-a0e4-c86ab50826d4" />
-<img width="1918" height="962" alt="Screenshot 2026-06-07 111235" src="https://github.com/user-attachments/assets/7311093e-df04-45e8-a0a6-a61bff7b2cc3" />
+## API
+All API paths below are relative to `/api`.
 
-##  Learning Outcome
+| Method | Path | Access | Purpose |
+|---|---|---|---|
+| POST | `/auth/signup` | Public | Create account |
+| POST | `/auth/login` | Public | Verify credentials and return JWT |
+| GET | `/todo/` | JWT | List signed-in user's tasks |
+| POST | `/todo/add` | JWT | Create task |
+| PATCH | `/todo/:id` | JWT | Edit task or completion |
+| DELETE | `/todo/:id` | JWT | Delete task |
 
-This project helped me learn:
+Protected requests must include `Authorization: Bearer <token>`. Task ownership comes from the verified JWT, never a client-supplied email.
 
-- Frontend Development
-- Backend Development
-- REST APIs
-- Authentication
-- MongoDB Integration
-- Email Automation
-- Full-Stack Project Structure
+## Validation
+Run backend syntax checks from `backend/` with `npm test`.
 
-##  Author
+The `/healthz` endpoint returns HTTP 200 when MongoDB is connected and HTTP 503 otherwise.
 
+## Author
 Dhanabalaji J
-
-GitHub:
-https://github.com/Dhanabalaji-J
-
-LinkedIn:
-https://www.linkedin.com/in/dhanabalajij

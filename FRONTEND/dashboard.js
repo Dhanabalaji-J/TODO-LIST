@@ -1,608 +1,235 @@
-// ================= LOGIN CHECK =================
-
-const userEmail = localStorage.getItem("userEmail");
-
-if (!userEmail) {
-    window.location.href = "login.html";
-}
-
-//------------------ USERNAME ----------------
-const userName =
-    localStorage.getItem("userName");
-
-const dashboardTitle =
-    document.getElementById(
-        "dashboardTitle"
-    );
-
-if (
-    dashboardTitle &&
-    userName
-) {
-    const hour = new Date().getHours();
-
-let greeting = "";
-
-if (hour < 12) {
-    greeting = "Good Morning ☀️";
-}
-else if (hour < 18) {
-    greeting = "Good Afternoon 🌤️";
-}
-else {
-    greeting = "Good Evening 🌙";
-}
-
-dashboardTitle.innerHTML =
-`${greeting} , <span class="user-name">${userName}</span>`;
-}
-
-// ================= WELCOME =================
-
-const welcomeText = document.getElementById("welcomeText");
-
-if (welcomeText) {
-    welcomeText.textContent = `Logged in as ${userEmail}`;
-}
-
-// ================= LOGOUT =================
-
-const logoutBtn = document.getElementById("logoutBtn");
-
-logoutBtn.addEventListener("click", () => {
-
-    localStorage.removeItem("userEmail");
-
-    window.location.href = "login.html";
-});
-
-// ================= ELEMENTS =================
-
-const taskInput = document.getElementById("taskInput");
-const addBtn = document.getElementById("addBtn");
-const taskList = document.getElementById("taskList");
-
-const totalTasks = document.getElementById("totalTasks");
-const completedTasks = document.getElementById("completedTasks");
-const pendingTasks = document.getElementById("pendingTasks");
-
-const searchInput = document.getElementById("searchInput");
-
-const filterButtons =
-    document.querySelectorAll(".filter-btn");
-
-// ================= STATS =================
-
-function updateStats() {
-
-    const tasks =
-    document.querySelectorAll(".task");
-
-const completed =
-    document.querySelectorAll(
-        ".task-text.completed"
-    );
-
-totalTasks.textContent =
-    tasks.length;
-
-completedTasks.textContent =
-    completed.length;
-
-pendingTasks.textContent =
-    tasks.length - completed.length;
-
-// Due Today code ...
-
-// Progress Bar
-
-const percentage =
-    tasks.length === 0
-    ? 0
-    : Math.round(
-        (completed.length /
-        tasks.length) * 100
-    );
-
-const progressText =
-    document.getElementById(
-        "progressText"
-    );
-
-const progressFill =
-    document.getElementById(
-        "progressFill"
-    );
-
-if (progressText) {
-    progressText.textContent =
-        `${percentage}%`;
-}
-
-if (progressFill) {
-    progressFill.style.width =
-        `${percentage}%`;
-}
-}
-// ================= CREATE TASK =================
-
-function createTask(taskText, deadline) {
-
-    const task =
-        document.createElement("div");
-
-    task.classList.add("task");
-
-    const formattedDate =
-    new Date(deadline)
-    .toLocaleString("en-IN", {
-        day:"2-digit",
-        month:"short",
-        year:"numeric",
-        hour:"2-digit",
-        minute:"2-digit"
-    });
-
-    task.innerHTML = `
-
-        <div class="task-content">
-
-    <div>
-
-        <div class="task-text">
-            ${taskText}
-        </div>
-
-            <small class="deadline">
-            📅 Due: ${formattedDate}
-            </small>
-
-    </div>
-
-    </div>
-
-        <div class="task-buttons">
-
-            <button class="done-btn">
-                Mark as Done
-            </button>
-
-            <button class="edit-btn">
-                Edit
-            </button>
-
-            <button class="delete-btn">
-                Delete
-            </button>
-
-        </div>
-
-    `;
-
-    taskList.appendChild(task);
-
-    updateStats();
-}
-
-// ================= LOAD TODOS =================
-
-async function loadTodos() {
-
-    try {
-
-        const response = await fetch(
-            `https://todo-list-r39w.onrender.com/api/todo/${userEmail}`
-        );
-
-        const todos =
-            await response.json();
-
-        taskList.innerHTML = "";
-
-        let dueToday = 0;
-
-        const today =
-            new Date().toDateString();
-
-        todos.forEach(todo => {
-
-            createTask(
-                todo.task,
-                todo.deadline
-            );
-
-            if (
-                todo.deadline &&
-                new Date(todo.deadline)
-                .toDateString() === today
-            ) {
-
-                dueToday++;
-            }
-
-        });
-
-        const dueTodayCount =
-            document.getElementById(
-                "dueTodayCount"
-            );
-
-        if (dueTodayCount) {
-
-            dueTodayCount.textContent =
-                `📅 Due Today: ${dueToday} Tasks`;
-        }
-
-        updateStats();
-
-    } catch (error) {
-
-        console.log(error);
-    }
-}
-
-// ================= ADD TASK =================
-
-addBtn.addEventListener("click", async () => {
-
-    const taskText =    
-        taskInput.value.trim();
-
-    const deadline =
-    document.getElementById(
-        "deadlineInput"
-    ).value;
-
-    if (!taskText) {
-
-        alert("Please enter a task");
+(() => {
+    const API_BASE_URL = "https://todo-list-r39w.onrender.com/api";
+    const token = localStorage.getItem("authToken");
+    const userName = localStorage.getItem("userName") || "there";
+
+    if (!token) {
+        window.location.replace("login.html");
         return;
     }
 
-    try {
+    const $ = id => document.getElementById(id);
+    const taskInput = $("taskInput");
+    const deadlineInput = $("deadlineInput");
+    const addBtn = $("addBtn");
+    const taskList = $("taskList");
+    const searchInput = $("searchInput");
+    const filterButtons = [...document.querySelectorAll(".filter-btn")];
+    let todos = [];
+    let activeFilter = "All";
 
-        const response = await fetch(
-            "https://todo-list-r39w.onrender.com/api/todo/add",
-            {
+    const title = $("dashboardTitle");
+    if (title) {
+        const hour = new Date().getHours();
+        const greeting = hour < 12 ? "Good Morning" : hour < 18 ? "Good Afternoon" : "Good Evening";
+        title.textContent = `${greeting}, ${userName}`;
+    }
+
+    $("logoutBtn")?.addEventListener("click", () => {
+        localStorage.removeItem("authToken");
+        localStorage.removeItem("userEmail");
+        localStorage.removeItem("userName");
+        window.location.replace("index.html");
+    });
+
+    function showMessage(message, type = "error") {
+        let node = $("dashboardMessage");
+        if (!node) {
+            node = document.createElement("p");
+            node.id = "dashboardMessage";
+            node.setAttribute("role", "status");
+            taskList?.parentElement?.insertBefore(node, taskList);
+        }
+        if (node) {
+            node.textContent = message;
+            node.dataset.type = type;
+        }
+    }
+
+    async function apiRequest(path, options = {}) {
+        const response = await fetch(`${API_BASE_URL}${path}`, {
+            ...options,
+            headers: {
+                "Content-Type": "application/json",
+                "Accept": "application/json",
+                "Authorization": `Bearer ${token}`,
+                ...(options.headers || {})
+            }
+        });
+        const contentType = response.headers.get("content-type") || "";
+        const data = contentType.includes("application/json") ? await response.json() : null;
+        if (response.status === 401) {
+            localStorage.removeItem("authToken");
+            localStorage.removeItem("userEmail");
+            localStorage.removeItem("userName");
+            window.location.replace("login.html");
+            throw new Error("Your session expired. Please log in again.");
+        }
+        if (!response.ok) throw new Error(data?.message || `Request failed (HTTP ${response.status}).`);
+        return data;
+    }
+
+    function updateStats() {
+        const completed = todos.filter(todo => todo.completed).length;
+        if ($("totalTasks")) $("totalTasks").textContent = todos.length;
+        if ($("completedTasks")) $("completedTasks").textContent = completed;
+        if ($("pendingTasks")) $("pendingTasks").textContent = todos.length - completed;
+        const percentage = todos.length ? Math.round((completed / todos.length) * 100) : 0;
+        if ($("progressText")) $("progressText").textContent = `${percentage}%`;
+        if ($("progressFill")) $("progressFill").style.width = `${percentage}%`;
+        const today = new Date().toDateString();
+        const dueToday = todos.filter(todo => todo.deadline && new Date(todo.deadline).toDateString() === today).length;
+        if ($("dueTodayCount")) $("dueTodayCount").textContent = `📅 Due Today: ${dueToday} Tasks`;
+    }
+
+    function createTaskElement(todo) {
+        const item = document.createElement("div");
+        item.className = "task";
+        item.dataset.id = todo._id;
+        const content = document.createElement("div");
+        content.className = "task-content";
+        const textWrap = document.createElement("div");
+        const text = document.createElement("div");
+        text.className = "task-text";
+        text.textContent = todo.task;
+        if (todo.completed) text.classList.add("completed");
+        const deadline = document.createElement("small");
+        deadline.className = "deadline";
+        deadline.textContent = todo.deadline
+            ? `📅 Due: ${new Date(todo.deadline).toLocaleString("en-IN", { day: "2-digit", month: "short", year: "numeric", hour: "2-digit", minute: "2-digit" })}`
+            : "No deadline set";
+        textWrap.append(text, deadline);
+        content.appendChild(textWrap);
+
+        const buttons = document.createElement("div");
+        buttons.className = "task-buttons";
+        const completeBtn = document.createElement("button");
+        completeBtn.className = todo.completed ? "undo-btn" : "done-btn";
+        completeBtn.textContent = todo.completed ? "Undo" : "Mark as Done";
+        completeBtn.type = "button";
+        const editBtn = document.createElement("button");
+        editBtn.className = "edit-btn";
+        editBtn.textContent = "Edit";
+        editBtn.type = "button";
+        const deleteBtn = document.createElement("button");
+        deleteBtn.className = "delete-btn";
+        deleteBtn.textContent = "Delete";
+        deleteBtn.type = "button";
+        buttons.append(completeBtn, editBtn, deleteBtn);
+        item.append(content, buttons);
+        return item;
+    }
+
+    function renderTodos() {
+        if (!taskList) return;
+        taskList.replaceChildren();
+        const searchTerm = (searchInput?.value || "").trim().toLowerCase();
+        const filtered = todos.filter(todo => {
+            const matchesSearch = todo.task.toLowerCase().includes(searchTerm);
+            const matchesFilter = activeFilter === "All" ||
+                (activeFilter === "Completed" && todo.completed) ||
+                (activeFilter === "Pending" && !todo.completed);
+            return matchesSearch && matchesFilter;
+        });
+        if (!filtered.length) {
+            const empty = document.createElement("p");
+            empty.id = "emptyMessage";
+            empty.className = "empty-message";
+            empty.textContent = todos.length ? "No tasks match this view." : "No tasks yet. Add your first task above.";
+            taskList.appendChild(empty);
+        } else {
+            filtered.forEach(todo => taskList.appendChild(createTaskElement(todo)));
+        }
+        updateStats();
+    }
+
+    async function loadTodos() {
+        try {
+            todos = await apiRequest("/todo/");
+            if (!Array.isArray(todos)) throw new Error("The server returned an invalid task list.");
+            renderTodos();
+        } catch (error) {
+            console.error("Load tasks failed:", error);
+            showMessage(`Could not load tasks: ${error.message}`);
+        }
+    }
+
+    async function addTask() {
+        const task = taskInput.value.trim();
+        const deadline = deadlineInput?.value || "";
+        if (!task) {
+            showMessage("Please enter a task before adding it.");
+            taskInput.focus();
+            return;
+        }
+        addBtn.disabled = true;
+        try {
+            const result = await apiRequest("/todo/add", {
                 method: "POST",
-                headers: {
-                    "Content-Type":
-                    "application/json"
-                },
-                body: JSON.stringify({
-                    userEmail,
-                    task: taskText,
-                    deadline
-                })
-            }
-        );
-
-        const data =
-            await response.json();
-
-        if (response.ok) {
-
-    createTask(taskText, deadline);
-
-    taskInput.value = "";
-
-    document.getElementById(
-        "deadlineInput"
-    ).value = "";
-
-} else {
-
-    alert(data.message);
-}
-
-    } catch (error) {
-
-        console.log(error);
-
-        alert("Server Error");
-    }
-
-});
-
-// ================= ENTER KEY =================
-
-taskInput.addEventListener("keypress", (e) => {
-
-    if (e.key === "Enter") {
-
-        addBtn.click();
-    }
-});
-
-// ================= DELETE & EDIT =================
-
-taskList.addEventListener("click", (e) => {
-
-    // Mark as Done
-
-if (
-    e.target.classList.contains(
-        "done-btn"
-    )
-) {
-
-    const taskText =
-        e.target
-        .closest(".task")
-        .querySelector(".task-text");
-
-    taskText.classList.add(
-        "completed"
-    );
-
-    e.target.textContent =
-        "Undo";
-
-    e.target.classList.remove(
-        "done-btn"
-    );
-
-    e.target.classList.add(
-        "undo-btn"
-    );
-
-    updateStats();
-}
-
-    // Undo Task
-
-else if (
-    e.target.classList.contains(
-        "undo-btn"
-    )
-) {
-
-    const confirmUndo =
-        confirm(
-            "Are you sure you want to undo this task?"
-        );
-
-    if (!confirmUndo) {
-        return;
-    }
-
-    const taskText =
-        e.target
-        .closest(".task")
-        .querySelector(".task-text");
-
-    taskText.classList.remove(
-        "completed"
-    );
-
-    e.target.textContent =
-        "Mark as Done";
-
-    e.target.classList.remove(
-        "undo-btn"
-    );
-
-    e.target.classList.add(
-        "done-btn"
-    );
-
-    updateStats();
-}
-
-
-    // Delete
-
-    if (
-        e.target.classList.contains(
-            "delete-btn"
-        )
-    ) {
-
-        e.target
-            .closest(".task")
-            .remove();
-
-        updateStats();
-    }
-
-    // Edit
-
-    if (
-        e.target.classList.contains(
-            "edit-btn"
-        )
-    ) {
-
-        const taskText =
-            e.target
-            .closest(".task")
-            .querySelector(".task-text");
-
-        const newTask =
-            prompt(
-                "Edit Task",
-                taskText.textContent
-            );
-
-        if (
-            newTask &&
-            newTask.trim() !== ""
-        ) {
-
-            taskText.textContent =
-                newTask;
+                body: JSON.stringify({ task, deadline: deadline || null })
+            });
+            todos.unshift(result.todo);
+            taskInput.value = "";
+            if (deadlineInput) deadlineInput.value = "";
+            showMessage("Task added successfully.", "success");
+            renderTodos();
+        } catch (error) {
+            console.error("Add task failed:", error);
+            showMessage(error.message);
+        } finally {
+            addBtn.disabled = false;
         }
     }
 
-});
-
-// ================= COMPLETE TASK =================
-
-taskList.addEventListener("change", (e) => {
-
-    if (
-        e.target.classList.contains(
-            "checkTask"
-        )
-    ) {
-
-        const taskText =
-            e.target
-            .closest(".task")
-            .querySelector(".task-text");
-
-        if (e.target.checked) {
-
-            taskText.classList.add(
-                "completed"
-            );
-
-        } else {
-
-            taskText.classList.remove(
-                "completed"
-            );
-        }
-
-        updateStats();
-    }
-
-});
-
-// ================= SEARCH =================
-
-searchInput.addEventListener("input", () => {
-
-    const value =
-        searchInput.value
-        .toLowerCase()
-        .trim();
-
-    const tasks =
-        document.querySelectorAll(".task");
-
-    tasks.forEach(task => {
-
-        const taskText =
-            task.querySelector(".task-text")
-            .textContent
-            .toLowerCase();
-
-        if (
-            taskText.includes(value)
-        ) {
-
-            task.style.display =
-                "flex";
-
-        } else {
-
-            task.style.display =
-                "none";
-        }
-
+    addBtn?.addEventListener("click", addTask);
+    taskInput?.addEventListener("keydown", event => {
+        if (event.key === "Enter") addTask();
     });
-
-});
-
-// ================= FILTERS =================
-filterButtons.forEach(button => {
-
-    button.addEventListener("click", () => {
-
-        filterButtons.forEach(btn =>
-            btn.classList.remove("active")
-        );
-
+    searchInput?.addEventListener("input", renderTodos);
+    filterButtons.forEach(button => button.addEventListener("click", () => {
+        filterButtons.forEach(item => item.classList.remove("active"));
         button.classList.add("active");
+        activeFilter = button.textContent.trim();
+        renderTodos();
+    }));
 
-        const filter =
-            button.textContent.trim();
-
-        const tasks =
-            document.querySelectorAll(".task");
-
-        tasks.forEach(task => {
-
-            const isCompleted =
-                task.querySelector(".task-text")
-                .classList.contains("completed");
-
-            if (filter === "All") {
-
-                task.style.display = "flex";
-
+    taskList?.addEventListener("click", async event => {
+        const button = event.target.closest("button");
+        const item = button?.closest(".task");
+        if (!button || !item) return;
+        const todo = todos.find(entry => entry._id === item.dataset.id);
+        if (!todo) return;
+        button.disabled = true;
+        try {
+            if (button.classList.contains("done-btn") || button.classList.contains("undo-btn")) {
+                const result = await apiRequest(`/todo/${todo._id}`, {
+                    method: "PATCH",
+                    body: JSON.stringify({ completed: !todo.completed })
+                });
+                todos = todos.map(entry => entry._id === todo._id ? result.todo : entry);
+            } else if (button.classList.contains("edit-btn")) {
+                const updatedTask = window.prompt("Edit task", todo.task);
+                if (updatedTask === null) return;
+                const task = updatedTask.trim();
+                if (!task) return showMessage("Task cannot be empty.");
+                const result = await apiRequest(`/todo/${todo._id}`, {
+                    method: "PATCH",
+                    body: JSON.stringify({ task })
+                });
+                todos = todos.map(entry => entry._id === todo._id ? result.todo : entry);
+            } else if (button.classList.contains("delete-btn")) {
+                if (!window.confirm("Delete this task permanently?")) return;
+                await apiRequest(`/todo/${todo._id}`, { method: "DELETE" });
+                todos = todos.filter(entry => entry._id !== todo._id);
             }
-
-            else if (filter === "Completed") {
-
-                task.style.display =
-                    isCompleted
-                    ? "flex"
-                    : "none";
-
-            }
-
-            else if (filter === "Pending") {
-
-                task.style.display =
-                    !isCompleted
-                    ? "flex"
-                    : "none";
-
-            }
-
-        });
-
-        // Remove old message
-
-        const oldMessage =
-            document.getElementById("emptyMessage");
-
-        if (oldMessage) {
-            oldMessage.remove();
+            renderTodos();
+        } catch (error) {
+            console.error("Task action failed:", error);
+            showMessage(error.message);
+        } finally {
+            button.disabled = false;
         }
-
-        // Check visible tasks
-
-        const visibleTasks =
-            [...document.querySelectorAll(".task")]
-            .filter(task =>
-                task.style.display !== "none"
-            );
-
-        if (visibleTasks.length === 0) {
-
-            const message =
-                document.createElement("h2");
-
-            message.id = "emptyMessage";
-
-            if (filter === "Pending") {
-
-                message.textContent =
-                    "🎉 Woohoo! No pending works";
-
-            }
-
-            else if (filter === "Completed") {
-
-                message.textContent =
-                    "😴 No completed tasks yet";
-
-            }
-
-            message.style.textAlign = "center";
-            message.style.marginTop = "20px";
-            message.style.color = "#38bdf8";
-
-            taskList.appendChild(message);
-        }
-
     });
 
-});
-
-// ================= INITIAL LOAD =================
-
-loadTodos();
+    loadTodos();
+})();
