@@ -4,144 +4,72 @@ const Todo = require("./models/Todo");
 
 require("dotenv").config();
 
-const transporter = nodemailer.createTransport({
-    service: "gmail",
-    auth: {
-        user: process.env.EMAIL,
-        pass: process.env.EMAIL_PASSWORD
-    }
-});
+const emailConfigured = Boolean(process.env.EMAIL && process.env.EMAIL_PASSWORD);
+const transporter = emailConfigured
+    ? nodemailer.createTransport({
+        service: "gmail",
+        auth: { user: process.env.EMAIL, pass: process.env.EMAIL_PASSWORD }
+    })
+    : null;
 
-transporter.verify((error) => {
-
-    if (error) {
-        console.log("Email Error:", error);
-    } else {
-        console.log("Email Server Ready");
-    }
-
-});
-
-console.log("Reminder Service Started");
-
-
-// ================= SEND REMINDER =================
-
-async function sendReminder(todo, subject) {
-
-    await transporter.sendMail({
-
-        from: process.env.EMAIL,
-
-        to: todo.userEmail,
-
-        subject: subject,
-
-        html: `
-
-            <h2>${subject}</h2>
-
-            <p>
-                Task:
-                <b>${todo.task}</b>
-            </p>
-
-            <p>
-                Deadline:
-                ${new Date(todo.deadline)
-                .toLocaleString("en-IN")}
-            </p>
-
-        `
+if (transporter) {
+    transporter.verify(error => {
+        if (error) console.error("Reminder email service is not ready:", error.message);
+        else console.log("Reminder email service ready.");
     });
-
-    console.log(
-        "Reminder Sent:",
-        subject,
-        todo.userEmail
-    );
+} else {
+    console.log("Reminder emails are disabled until EMAIL and EMAIL_PASSWORD are configured.");
 }
 
-
-// ================= CRON =================
+async function sendReminder(todo, subject) {
+    if (!transporter) return false;
+    await transporter.sendMail({
+        from: process.env.EMAIL,
+        to: todo.userEmail,
+        subject,
+        html: `
+            <h2>${subject}</h2>
+            <p>Task: <strong>${todo.task}</strong></p>
+            <p>Deadline: ${new Date(todo.deadline).toLocaleString("en-IN")}</p>
+        `
+    });
+    console.log("Reminder sent:", subject, todo.userEmail);
+    return true;
+}
 
 cron.schedule("* * * * *", async () => {
-
+    if (!transporter) return;
     try {
-
         const now = new Date();
-
         const todos = await Todo.find({
-            completed: false
+            completed: false,
+            deadline: { $ne: null, $gt: now }
         });
 
         for (const todo of todos) {
+            const diff = new Date(todo.deadline).getTime() - now.getTime();
+            const reminders = [
+                { window: 60 * 60 * 1000, lower: 23 * 60 * 60 * 1000, flag: "reminder24Sent", subject: "⏰ Due Tomorrow" },
+                { window: 6 * 60 * 1000, lower: 2.9 * 60 * 60 * 1000, flag: "reminder3Sent", subject: "⏰ Due In 3 Hours" },
+                { window: 60 * 1000, lower: 14 * 60 * 1000, flag: "reminder15Sent", subject: "🚨 Due In 15 Minutes" }
+            ];
 
-            const due =
-                new Date(todo.deadline);
-
-            const diff =
-                due - now;
-
-            // 24 Hours
-
-            if (
-                diff <= 24 * 60 * 60 * 1000 &&
-                diff > 23 * 60 * 60 * 1000 &&
-                !todo.reminder24Sent
-            ) {
-
-                await sendReminder(
-                    todo,
-                    "⏰ Due Tomorrow"
-                );
-
-                todo.reminder24Sent = true;
-
-                await todo.save();
-            }
-
-            // 3 Hours
-
-            if (
-                diff <= 3 * 60 * 60 * 1000 &&
-                diff > 2.9 * 60 * 60 * 1000 &&
-                !todo.reminder3Sent
-            ) {
-
-                await sendReminder(
-                    todo,
-                    "⏰ Due In 3 Hours"
-                );
-
-                todo.reminder3Sent = true;
-
-                await todo.save();
-            }
-
-            // 15 Minutes
-
-            if (
-                diff <= 15 * 60 * 1000 &&
-                diff > 14 * 60 * 1000 &&
-                !todo.reminder15Sent
-            ) {
-
-                await sendReminder(
-                    todo,
-                    "🚨 Due In 15 Minutes"
-                );
-
-                todo.reminder15Sent = true;
-
-                await todo.save();
+            for (const reminder of reminders) {
+                const upper = reminder.flag === "reminder24Sent"
+                    ? 24 * 60 * 60 * 1000
+                    : reminder.flag === "reminder3Sent"
+                        ? 3 * 60 * 60 * 1000
+                        : 15 * 60 * 1000;
+                if (diff <= upper && diff > reminder.lower && !todo[reminder.flag]) {
+                    const sent = await sendReminder(todo, reminder.subject);
+                    if (sent) {
+                        todo[reminder.flag] = true;
+                        await todo.save();
+                    }
+                }
             }
         }
-
     } catch (error) {
-
-        console.log(error);
-
+        console.error("Reminder job failed:", error);
     }
-
 });
