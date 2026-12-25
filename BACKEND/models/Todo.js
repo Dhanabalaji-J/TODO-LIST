@@ -1,31 +1,33 @@
 const mongoose = require("mongoose");
 
-const TodoSchema = new mongoose.Schema({
-
-    userEmail:String,
-    task:String,
-    deadline:Date,
-    completed:Boolean,
-
-    reminder24Sent:{
-        type:Boolean,
-        default:false
+const todoSchema = new mongoose.Schema(
+    {
+        userEmail: {
+            type: String,
+            required: true,
+            lowercase: true,
+            trim: true,
+            index: true
+        },
+        task: {
+            type: String,
+            required: true,
+            trim: true,
+            maxlength: 500
+        },
+        deadline: {
+            type: Date,
+            default: null
+        },
+        completed: {
+            type: Boolean,
+            default: false
+        },
+        reminder24Sent: { type: Boolean, default: false },
+        reminder3Sent: { type: Boolean, default: false },
+        reminder15Sent: { type: Boolean, default: false }
     },
-
-    reminder3Sent:{
-        type:Boolean,
-        default:false
-    },
-
-    reminder15Sent:{
-        type:Boolean,
-        default:false
-    }
-
-});
-
-module.exports =
-mongoose.model(
-    "Todo",
-    TodoSchema
+    { timestamps: true }
 );
+
+module.exports = mongoose.model("Todo", todoSchema);
