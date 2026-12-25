@@ -2,11 +2,9 @@ const API_BASE_URL = "https://todo-list-r39w.onrender.com/api";
 
 async function readApiResponse(response) {
     const contentType = response.headers.get("content-type") || "";
-    if (contentType.includes("application/json")) {
-        return response.json();
-    }
+    if (contentType.includes("application/json")) return response.json();
     const text = await response.text();
-    throw new Error(text || `The server returned an unexpected response (HTTP ${response.status}).`);
+    throw new Error(text || `Unexpected server response (HTTP ${response.status}).`);
 }
 
 function showFormMessage(form, message, type = "error") {
@@ -24,16 +22,15 @@ function showFormMessage(form, message, type = "error") {
 function setFormLoading(form, loading, label) {
     const button = form.querySelector('button[type="submit"]');
     if (!button) return;
+    const text = button.querySelector("span");
     if (loading) {
-        button.dataset.originalLabel = button.querySelector("span")?.textContent || button.textContent.trim();
-        if (button.querySelector("span")) button.querySelector("span").textContent = label;
+        button.dataset.originalLabel = text?.textContent || button.textContent.trim();
+        if (text) text.textContent = label;
         else button.textContent = label;
         button.disabled = true;
         button.setAttribute("aria-busy", "true");
     } else {
-        const text = button.dataset.originalLabel;
-        if (text && button.querySelector("span")) button.querySelector("span").textContent = text;
-        else if (text) button.textContent = text;
+        if (text && button.dataset.originalLabel) text.textContent = button.dataset.originalLabel;
         button.disabled = false;
         button.removeAttribute("aria-busy");
     }
@@ -41,18 +38,14 @@ function setFormLoading(form, loading, label) {
 
 const loginForm = document.getElementById("loginForm");
 if (loginForm) {
-    loginForm.addEventListener("submit", async (event) => {
+    loginForm.addEventListener("submit", async event => {
         event.preventDefault();
         const email = document.getElementById("email").value.trim().toLowerCase();
         const password = document.getElementById("password").value;
-        if (!email || !password) {
-            showFormMessage(loginForm, "Enter your email and password.");
-            return;
-        }
+        if (!email || !password) return showFormMessage(loginForm, "Enter your email and password.");
 
         setFormLoading(loginForm, true, "Signing in...");
-        showFormMessage(loginForm, "Connecting securely to your account...", "info");
-
+        showFormMessage(loginForm, "Connecting to your account...", "info");
         try {
             const response = await fetch(`${API_BASE_URL}/auth/login`, {
                 method: "POST",
@@ -60,21 +53,18 @@ if (loginForm) {
                 body: JSON.stringify({ email, password })
             });
             const data = await readApiResponse(response);
-            if (!response.ok) throw new Error(data.message || "Login failed. Please check your details.");
+            if (!response.ok) throw new Error(data.message || "Login failed.");
+            if (!data.token || !data.email || !data.name) throw new Error("The server did not return a complete login session.");
 
-            if (!data.name || !data.email) {
-                throw new Error("The server response is incomplete. Please contact support.");
-            }
-
+            localStorage.setItem("authToken", data.token);
             localStorage.setItem("userName", data.name);
             localStorage.setItem("userEmail", data.email);
             window.location.assign("dashboard.html");
         } catch (error) {
             console.error("Login failed:", error);
-            const message = error instanceof TypeError
-                ? "Cannot reach the Todo server. Please try again in a moment."
-                : error.message || "Login failed. Please try again.";
-            showFormMessage(loginForm, message);
+            showFormMessage(loginForm, error instanceof TypeError
+                ? "Cannot reach the Todo server. Check your connection and try again."
+                : error.message || "Login failed. Please try again.");
         } finally {
             setFormLoading(loginForm, false);
         }
@@ -83,25 +73,18 @@ if (loginForm) {
 
 const signupForm = document.getElementById("signupForm");
 if (signupForm) {
-    signupForm.addEventListener("submit", async (event) => {
+    signupForm.addEventListener("submit", async event => {
         event.preventDefault();
         const name = document.getElementById("name").value.trim();
         const email = document.getElementById("email").value.trim().toLowerCase();
         const password = document.getElementById("password").value;
         const passwordPattern = /^(?=.*[a-z])(?=.*[A-Z])(?=.*\d)(?=.*[@$!%*?&])[A-Za-z\d@$!%*?&]{8,}$/;
 
-        if (!name || !email || !password) {
-            showFormMessage(signupForm, "Complete all fields before creating your account.");
-            return;
-        }
-        if (!passwordPattern.test(password)) {
-            showFormMessage(signupForm, "Use at least 8 characters with uppercase, lowercase, a number and a symbol.");
-            return;
-        }
+        if (!name || !email || !password) return showFormMessage(signupForm, "Complete all fields before creating your account.");
+        if (!passwordPattern.test(password)) return showFormMessage(signupForm, "Use at least 8 characters with uppercase, lowercase, a number and a symbol.");
 
         setFormLoading(signupForm, true, "Creating account...");
-        showFormMessage(signupForm, "Creating your Todo Master account...", "info");
-
+        showFormMessage(signupForm, "Creating your account...", "info");
         try {
             const response = await fetch(`${API_BASE_URL}/auth/signup`, {
                 method: "POST",
@@ -109,18 +92,15 @@ if (signupForm) {
                 body: JSON.stringify({ name, email, password })
             });
             const data = await readApiResponse(response);
-            if (!response.ok) throw new Error(data.message || "Signup failed. Please try again.");
+            if (!response.ok) throw new Error(data.message || "Signup failed.");
 
-            showFormMessage(signupForm, "Your account is ready. Redirecting to login...", "success");
-            window.setTimeout(() => {
-                window.location.assign(`login.html?email=${encodeURIComponent(email)}`);
-            }, 700);
+            showFormMessage(signupForm, "Account created successfully. Redirecting to login...", "success");
+            window.setTimeout(() => window.location.assign(`login.html?email=${encodeURIComponent(email)}`), 700);
         } catch (error) {
             console.error("Signup failed:", error);
-            const message = error instanceof TypeError
-                ? "Cannot reach the Todo server. Please try again in a moment."
-                : error.message || "Signup failed. Please try again.";
-            showFormMessage(signupForm, message);
+            showFormMessage(signupForm, error instanceof TypeError
+                ? "Cannot reach the Todo server. Check your connection and try again."
+                : error.message || "Signup failed. Please try again.");
         } finally {
             setFormLoading(signupForm, false);
         }
@@ -128,6 +108,5 @@ if (signupForm) {
 }
 
 const loginEmail = document.getElementById("email");
-if (loginEmail && new URLSearchParams(window.location.search).has("email")) {
-    loginEmail.value = new URLSearchParams(window.location.search).get("email") || "";
-}
+const queryEmail = new URLSearchParams(window.location.search).get("email");
+if (loginEmail && queryEmail) loginEmail.value = queryEmail;
