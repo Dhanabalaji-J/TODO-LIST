@@ -4,13 +4,16 @@ const Todo = require("../models/Todo");
 const authenticateToken = require("../middleware/authenticateToken");
 
 const router = express.Router();
+const ownerFilter = email => ({
+    userEmail: { $regex: `^${email.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}$`, $options: "i" }
+});
 
 router.get("/test", (req, res) => res.status(200).json({ message: "Todo route is working." }));
 router.use(authenticateToken);
 
 router.get("/", async (req, res) => {
     try {
-        const todos = await Todo.find({ userEmail: req.user.email }).sort({ createdAt: -1 });
+        const todos = await Todo.find(ownerFilter(req.user.email)).sort({ createdAt: -1 });
         return res.status(200).json(todos);
     } catch (error) {
         console.error("Load todos error:", error);
@@ -26,7 +29,12 @@ router.post("/add", async (req, res) => {
         if (task.length > 500) return res.status(400).json({ message: "Task must be 500 characters or fewer." });
         if (deadline && Number.isNaN(Date.parse(deadline))) return res.status(400).json({ message: "Please provide a valid deadline." });
 
-        const todo = await Todo.create({ userEmail: req.user.email, task, deadline, completed: false });
+        const todo = await Todo.create({
+            userEmail: req.user.email.toLowerCase(),
+            task,
+            deadline,
+            completed: false
+        });
         return res.status(201).json({ message: "Task added successfully.", todo });
     } catch (error) {
         console.error("Add todo error:", error);
@@ -55,7 +63,7 @@ router.patch("/:id", async (req, res) => {
         if (!Object.keys(updates).length) return res.status(400).json({ message: "No valid task changes were provided." });
 
         const todo = await Todo.findOneAndUpdate(
-            { _id: req.params.id, userEmail: req.user.email },
+            { _id: req.params.id, ...ownerFilter(req.user.email) },
             { $set: updates },
             { new: true, runValidators: true }
         );
@@ -70,7 +78,7 @@ router.patch("/:id", async (req, res) => {
 router.delete("/:id", async (req, res) => {
     try {
         if (!mongoose.isValidObjectId(req.params.id)) return res.status(400).json({ message: "A valid task ID is required." });
-        const todo = await Todo.findOneAndDelete({ _id: req.params.id, userEmail: req.user.email });
+        const todo = await Todo.findOneAndDelete({ _id: req.params.id, ...ownerFilter(req.user.email) });
         if (!todo) return res.status(404).json({ message: "Task not found." });
         return res.status(200).json({ message: "Task deleted successfully." });
     } catch (error) {
