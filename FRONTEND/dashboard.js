@@ -1,14 +1,14 @@
 (() => {
     const API_BASE_URL = "https://todo-list-r39w.onrender.com/api";
-    const userEmail = (localStorage.getItem("userEmail") || "").trim().toLowerCase();
+    const token = localStorage.getItem("authToken");
     const userName = localStorage.getItem("userName") || "there";
 
-    if (!userEmail) {
+    if (!token) {
         window.location.replace("login.html");
         return;
     }
 
-    const $ = (id) => document.getElementById(id);
+    const $ = id => document.getElementById(id);
     const taskInput = $("taskInput");
     const deadlineInput = $("deadlineInput");
     const addBtn = $("addBtn");
@@ -25,14 +25,12 @@
         title.textContent = `${greeting}, ${userName}`;
     }
 
-    const logoutBtn = $("logoutBtn");
-    if (logoutBtn) {
-        logoutBtn.addEventListener("click", () => {
-            localStorage.removeItem("userEmail");
-            localStorage.removeItem("userName");
-            window.location.replace("index.html");
-        });
-    }
+    $("logoutBtn")?.addEventListener("click", () => {
+        localStorage.removeItem("authToken");
+        localStorage.removeItem("userEmail");
+        localStorage.removeItem("userName");
+        window.location.replace("index.html");
+    });
 
     function showMessage(message, type = "error") {
         let node = $("dashboardMessage");
@@ -54,26 +52,31 @@
             headers: {
                 "Content-Type": "application/json",
                 "Accept": "application/json",
+                "Authorization": `Bearer ${token}`,
                 ...(options.headers || {})
             }
         });
         const contentType = response.headers.get("content-type") || "";
         const data = contentType.includes("application/json") ? await response.json() : null;
+        if (response.status === 401) {
+            localStorage.removeItem("authToken");
+            localStorage.removeItem("userEmail");
+            localStorage.removeItem("userName");
+            window.location.replace("login.html");
+            throw new Error("Your session expired. Please log in again.");
+        }
         if (!response.ok) throw new Error(data?.message || `Request failed (HTTP ${response.status}).`);
         return data;
     }
 
     function updateStats() {
         const completed = todos.filter(todo => todo.completed).length;
-        const pending = todos.length - completed;
         if ($("totalTasks")) $("totalTasks").textContent = todos.length;
         if ($("completedTasks")) $("completedTasks").textContent = completed;
-        if ($("pendingTasks")) $("pendingTasks").textContent = pending;
-
+        if ($("pendingTasks")) $("pendingTasks").textContent = todos.length - completed;
         const percentage = todos.length ? Math.round((completed / todos.length) * 100) : 0;
         if ($("progressText")) $("progressText").textContent = `${percentage}%`;
         if ($("progressFill")) $("progressFill").style.width = `${percentage}%`;
-
         const today = new Date().toDateString();
         const dueToday = todos.filter(todo => todo.deadline && new Date(todo.deadline).toDateString() === today).length;
         if ($("dueTodayCount")) $("dueTodayCount").textContent = `📅 Due Today: ${dueToday} Tasks`;
@@ -83,7 +86,6 @@
         const item = document.createElement("div");
         item.className = "task";
         item.dataset.id = todo._id;
-
         const content = document.createElement("div");
         content.className = "task-content";
         const textWrap = document.createElement("div");
@@ -91,7 +93,6 @@
         text.className = "task-text";
         text.textContent = todo.task;
         if (todo.completed) text.classList.add("completed");
-
         const deadline = document.createElement("small");
         deadline.className = "deadline";
         deadline.textContent = todo.deadline
@@ -102,22 +103,18 @@
 
         const buttons = document.createElement("div");
         buttons.className = "task-buttons";
-
         const completeBtn = document.createElement("button");
         completeBtn.className = todo.completed ? "undo-btn" : "done-btn";
         completeBtn.textContent = todo.completed ? "Undo" : "Mark as Done";
         completeBtn.type = "button";
-
         const editBtn = document.createElement("button");
         editBtn.className = "edit-btn";
         editBtn.textContent = "Edit";
         editBtn.type = "button";
-
         const deleteBtn = document.createElement("button");
         deleteBtn.className = "delete-btn";
         deleteBtn.textContent = "Delete";
         deleteBtn.type = "button";
-
         buttons.append(completeBtn, editBtn, deleteBtn);
         item.append(content, buttons);
         return item;
@@ -126,7 +123,6 @@
     function renderTodos() {
         if (!taskList) return;
         taskList.replaceChildren();
-
         const searchTerm = (searchInput?.value || "").trim().toLowerCase();
         const filtered = todos.filter(todo => {
             const matchesSearch = todo.task.toLowerCase().includes(searchTerm);
@@ -135,14 +131,11 @@
                 (activeFilter === "Pending" && !todo.completed);
             return matchesSearch && matchesFilter;
         });
-
         if (!filtered.length) {
             const empty = document.createElement("p");
             empty.id = "emptyMessage";
             empty.className = "empty-message";
-            empty.textContent = todos.length
-                ? "No tasks match this view."
-                : "No tasks yet. Add your first task above.";
+            empty.textContent = todos.length ? "No tasks match this view." : "No tasks yet. Add your first task above.";
             taskList.appendChild(empty);
         } else {
             filtered.forEach(todo => taskList.appendChild(createTaskElement(todo)));
@@ -152,7 +145,7 @@
 
     async function loadTodos() {
         try {
-            todos = await apiRequest(`/todo/${encodeURIComponent(userEmail)}`);
+            todos = await apiRequest("/todo/");
             if (!Array.isArray(todos)) throw new Error("The server returned an invalid task list.");
             renderTodos();
         } catch (error) {
@@ -169,12 +162,11 @@
             taskInput.focus();
             return;
         }
-
         addBtn.disabled = true;
         try {
             const result = await apiRequest("/todo/add", {
                 method: "POST",
-                body: JSON.stringify({ userEmail, task, deadline: deadline || null })
+                body: JSON.stringify({ task, deadline: deadline || null })
             });
             todos.unshift(result.todo);
             taskInput.value = "";
@@ -194,48 +186,40 @@
         if (event.key === "Enter") addTask();
     });
     searchInput?.addEventListener("input", renderTodos);
-
-    filterButtons.forEach(button => {
-        button.addEventListener("click", () => {
-            filterButtons.forEach(item => item.classList.remove("active"));
-            button.classList.add("active");
-            activeFilter = button.textContent.trim();
-            renderTodos();
-        });
-    });
+    filterButtons.forEach(button => button.addEventListener("click", () => {
+        filterButtons.forEach(item => item.classList.remove("active"));
+        button.classList.add("active");
+        activeFilter = button.textContent.trim();
+        renderTodos();
+    }));
 
     taskList?.addEventListener("click", async event => {
         const button = event.target.closest("button");
         const item = button?.closest(".task");
         if (!button || !item) return;
-
         const todo = todos.find(entry => entry._id === item.dataset.id);
         if (!todo) return;
-
         button.disabled = true;
         try {
             if (button.classList.contains("done-btn") || button.classList.contains("undo-btn")) {
                 const result = await apiRequest(`/todo/${todo._id}`, {
                     method: "PATCH",
-                    body: JSON.stringify({ userEmail, completed: !todo.completed })
+                    body: JSON.stringify({ completed: !todo.completed })
                 });
                 todos = todos.map(entry => entry._id === todo._id ? result.todo : entry);
             } else if (button.classList.contains("edit-btn")) {
                 const updatedTask = window.prompt("Edit task", todo.task);
                 if (updatedTask === null) return;
                 const task = updatedTask.trim();
-                if (!task) {
-                    showMessage("Task cannot be empty.");
-                    return;
-                }
+                if (!task) return showMessage("Task cannot be empty.");
                 const result = await apiRequest(`/todo/${todo._id}`, {
                     method: "PATCH",
-                    body: JSON.stringify({ userEmail, task })
+                    body: JSON.stringify({ task })
                 });
                 todos = todos.map(entry => entry._id === todo._id ? result.todo : entry);
             } else if (button.classList.contains("delete-btn")) {
                 if (!window.confirm("Delete this task permanently?")) return;
-                await apiRequest(`/todo/${todo._id}?email=${encodeURIComponent(userEmail)}`, { method: "DELETE" });
+                await apiRequest(`/todo/${todo._id}`, { method: "DELETE" });
                 todos = todos.filter(entry => entry._id !== todo._id);
             }
             renderTodos();
