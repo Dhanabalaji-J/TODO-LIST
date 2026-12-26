@@ -1,5 +1,7 @@
 const API_BASE_URL = "https://todo-list-r39w.onrender.com/api";
-const REQUEST_TIMEOUT_MS = 15000;
+// Render's free web services can take a while to wake from an idle state.
+// Keep the request alive long enough for the backend to start and connect to MongoDB.
+const REQUEST_TIMEOUT_MS = 60000;
 
 async function readApiResponse(response) {
     const contentType = response.headers.get("content-type") || "";
@@ -30,7 +32,7 @@ async function sendApiRequest(path, payload) {
         return data;
     } catch (error) {
         if (error.name === "AbortError") {
-            throw new Error("The server is taking too long to respond. Please try again in a moment.");
+            throw new Error("The Todo server is still starting or responding slowly. Please wait a little and try again. If this continues, check the Render service logs.");
         }
         if (error instanceof TypeError) {
             throw new Error("Cannot connect to the Todo server. It may be waking up; please try again shortly.");
