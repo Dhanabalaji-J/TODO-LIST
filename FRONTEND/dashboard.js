@@ -18,6 +18,12 @@
     let todos = [];
     let activeFilter = "All";
 
+    const currentDate = $("currentDate");
+    if (currentDate) {
+        currentDate.innerHTML = '<i class="fa-regular fa-calendar"></i> ' +
+            new Date().toLocaleDateString("en-IN", { weekday: "short", day: "numeric", month: "short", year: "numeric" });
+    }
+
     const title = $("dashboardTitle");
     if (title) {
         const hour = new Date().getHours();
@@ -72,6 +78,7 @@
     function updateStats() {
         const completed = todos.filter(todo => todo.completed).length;
         if ($("totalTasks")) $("totalTasks").textContent = todos.length;
+        if ($("taskCountLabel")) $("taskCountLabel").textContent = `${todos.length} ${todos.length === 1 ? "task" : "tasks"}`;
         if ($("completedTasks")) $("completedTasks").textContent = completed;
         if ($("pendingTasks")) $("pendingTasks").textContent = todos.length - completed;
         const percentage = todos.length ? Math.round((completed / todos.length) * 100) : 0;
@@ -79,7 +86,7 @@
         if ($("progressFill")) $("progressFill").style.width = `${percentage}%`;
         const today = new Date().toDateString();
         const dueToday = todos.filter(todo => todo.deadline && new Date(todo.deadline).toDateString() === today).length;
-        if ($("dueTodayCount")) $("dueTodayCount").textContent = `📅 Due Today: ${dueToday} Tasks`;
+        if ($("dueTodayCount")) $("dueTodayCount").textContent = `Due today: ${dueToday} ${dueToday === 1 ? "task" : "tasks"}`;
     }
 
     function createTaskElement(todo) {
