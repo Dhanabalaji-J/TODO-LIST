@@ -8,7 +8,34 @@ const todoRoutes = require("./routes/todo");
 require("./reminder");
 
 const app = express();
-app.use(cors());
+
+// Allow the production frontend and any explicitly configured frontend origins.
+const allowedOrigins = new Set([
+    "https://todo-list-eight-flax.vercel.app",
+    ...(process.env.CORS_ORIGINS || "")
+        .split(",")
+        .map(origin => origin.trim().replace(/\/$/, ""))
+        .filter(Boolean),
+    ...(process.env.FRONTEND_URL
+        ? [process.env.FRONTEND_URL.trim().replace(/\/$/, "")]
+        : [])
+]);
+
+const corsOptions = {
+    origin(origin, callback) {
+        if (!origin || allowedOrigins.has(origin.replace(/\/$/, ""))) {
+            return callback(null, true);
+        }
+        console.warn("CORS blocked origin:", origin);
+        return callback(new Error("Origin is not allowed by CORS."));
+    },
+    methods: ["GET", "POST", "PUT", "PATCH", "DELETE", "OPTIONS"],
+    allowedHeaders: ["Content-Type", "Authorization"],
+    optionsSuccessStatus: 204
+};
+
+// Register CORS before parsers and API routes so OPTIONS preflights are answered.
+app.use(cors(corsOptions));
 app.use(express.json({ limit: "1mb" }));
 
 app.get("/", (req, res) => res.status(200).json({ message: "Todo API is running." }));
