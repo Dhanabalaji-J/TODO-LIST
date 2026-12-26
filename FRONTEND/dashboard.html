@@ -3,170 +3,137 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Todo Dashboard</title>
-
+    <meta name="theme-color" content="#6f35b5">
+    <meta name="description" content="Todo Master personal task dashboard">
+    <title>Dashboard | Todo Master</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
     <link rel="stylesheet" href="dashboard.css">
-
-    <link rel="stylesheet"
-    href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
 </head>
-
 <body>
+    <div class="ambient ambient-one"></div>
+    <div class="ambient ambient-two"></div>
 
-<div class="dashboard">
+    <div class="dashboard">
+        <aside class="sidebar">
+            <a class="brand" href="index.html" aria-label="Todo Master home">
+                <span class="brand-mark"><i class="fa-solid fa-check"></i></span>
+                <span>Todo <strong>Master</strong></span>
+            </a>
 
-    <!-- Header -->
+            <div class="sidebar-label">WORKSPACE</div>
+            <nav class="side-nav" aria-label="Dashboard navigation">
+                <a class="nav-link active" href="#overview"><i class="fa-solid fa-grid-2"></i><span>Overview</span></a>
+                <a class="nav-link" href="#myTasks"><i class="fa-solid fa-list-check"></i><span>My Tasks</span></a>
+                <a class="nav-link" href="#progressCard"><i class="fa-solid fa-chart-simple"></i><span>Progress</span></a>
+            </nav>
 
-    <div class="header">
+            <div class="sidebar-tip">
+                <span class="tip-icon"><i class="fa-solid fa-lightbulb"></i></span>
+                <h3>Small steps, big wins.</h3>
+                <p>Keep moving forward. Every completed task is progress.</p>
+            </div>
 
-        <h1 id="dashboardTitle">
-            Welcome 👋
-        </h1>
+            <button id="logoutBtn" class="logout-button" type="button">
+                <i class="fa-solid fa-arrow-right-from-bracket"></i>
+                <span>Log out</span>
+            </button>
+        </aside>
 
-        <button id="logoutBtn">
-            <i class="fa-solid fa-right-from-bracket"></i>
-            Logout
-        </button>
+        <main class="main-content" id="overview">
+            <header class="topbar">
+                <div class="mobile-brand">
+                    <span class="brand-mark"><i class="fa-solid fa-check"></i></span>
+                    <span>Todo <strong>Master</strong></span>
+                </div>
+                <div class="topbar-note"><span class="online-dot"></span> Your personal productivity space</div>
+                <div class="today-date" id="currentDate"><i class="fa-regular fa-calendar"></i> Today</div>
+            </header>
 
+            <section class="welcome-section">
+                <div>
+                    <p class="eyebrow">YOUR WORKSPACE</p>
+                    <h1 id="dashboardTitle">Good morning!</h1>
+                    <p class="welcome-copy">Make today count. Focus on what matters and celebrate every little win.</p>
+                </div>
+                <div class="welcome-art" aria-hidden="true">
+                    <span class="art-circle"></span>
+                    <i class="fa-solid fa-list-check"></i>
+                    <span class="art-sparkle sparkle-one">✦</span>
+                    <span class="art-sparkle sparkle-two">✧</span>
+                </div>
+            </section>
+
+            <section class="stats" aria-label="Task summary">
+                <article class="stat-card stat-total">
+                    <div class="stat-top"><span class="stat-icon"><i class="fa-solid fa-layer-group"></i></span><span class="stat-caption">ALL TIME</span></div>
+                    <h2 id="totalTasks">0</h2>
+                    <p>Total tasks</p>
+                </article>
+                <article class="stat-card stat-completed">
+                    <div class="stat-top"><span class="stat-icon"><i class="fa-solid fa-circle-check"></i></span><span class="stat-caption">DONE</span></div>
+                    <h2 id="completedTasks">0</h2>
+                    <p>Completed tasks</p>
+                </article>
+                <article class="stat-card stat-pending">
+                    <div class="stat-top"><span class="stat-icon"><i class="fa-solid fa-hourglass-half"></i></span><span class="stat-caption">IN PROGRESS</span></div>
+                    <h2 id="pendingTasks">0</h2>
+                    <p>Pending tasks</p>
+                </article>
+            </section>
+
+            <section class="overview-grid">
+                <article class="progress-card" id="progressCard">
+                    <div class="section-heading">
+                        <div><p class="eyebrow">YOUR MOMENTUM</p><h2>Task progress</h2></div>
+                        <span class="progress-percent" id="progressText">0%</span>
+                    </div>
+                    <div class="progress-track"><div class="progress-fill" id="progressFill"></div></div>
+                    <p class="progress-caption">A little progress each day adds up.</p>
+                </article>
+                <article class="today-widget">
+                    <div class="today-icon"><i class="fa-regular fa-calendar-check"></i></div>
+                    <div><p class="eyebrow">STAY ON TRACK</p><h2 id="dueTodayCount">Due today: 0 tasks</h2><p>Keep an eye on today's deadlines.</p></div>
+                </article>
+            </section>
+
+            <section class="task-workspace" id="myTasks">
+                <div class="section-heading task-heading">
+                    <div><p class="eyebrow">PLAN YOUR DAY</p><h2>My tasks</h2><p class="section-subtitle">Capture it, organize it, get it done.</p></div>
+                    <span class="task-count" id="taskCountLabel">0 tasks</span>
+                </div>
+
+                <div class="task-composer">
+                    <div class="task-field">
+                        <label for="taskInput">What needs to get done?</label>
+                        <div class="task-input-wrap"><i class="fa-regular fa-square-plus"></i><input type="text" id="taskInput" placeholder="Add a task to your list..." maxlength="500" autocomplete="off"></div>
+                    </div>
+                    <div class="deadline-box">
+                        <label for="deadlineInput">Due date <span>(optional)</span></label>
+                        <div class="deadline-input-wrap"><i class="fa-regular fa-calendar"></i><input type="datetime-local" id="deadlineInput"></div>
+                    </div>
+                    <button id="addBtn" type="button"><i class="fa-solid fa-plus"></i><span>Add task</span></button>
+                </div>
+
+                <div class="task-toolbar">
+                    <div class="search-box"><i class="fa-solid fa-magnifying-glass"></i><input type="search" id="searchInput" placeholder="Search your tasks..." aria-label="Search tasks"></div>
+                    <div class="filters" role="group" aria-label="Filter tasks">
+                        <button class="filter-btn active" type="button">All</button>
+                        <button class="filter-btn" type="button">Pending</button>
+                        <button class="filter-btn" type="button">Completed</button>
+                    </div>
+                </div>
+
+                <div id="taskList" class="task-list" aria-live="polite">
+                    <div class="loading-state"><span class="loading-spinner"></span><span>Loading your tasks...</span></div>
+                </div>
+            </section>
+            <div class="dashboard-bottom"><span>Made for your everyday wins.</span><span><i class="fa-solid fa-heart"></i> Stay productive</span></div>
+        </main>
     </div>
 
-    <!-- Statistics -->
-
-    <div class="stats">
-
-        <div class="stat-card">
-            <i class="fa-solid fa-list-check"></i>
-            <h2 id="totalTasks">0</h2>
-            <p>Total Tasks</p>
-        </div>
-
-        <div class="stat-card">
-            <i class="fa-solid fa-circle-check"></i>
-            <h2 id="completedTasks">0</h2>
-            <p>Completed</p>
-        </div>
-
-        <div class="stat-card">
-            <i class="fa-solid fa-clock"></i>
-            <h2 id="pendingTasks">0</h2>
-            <p>Pending</p>
-        </div>
-
-    </div>
-
-    <!-- Due Today Widget -->
-
-    <div class="today-widget">
-
-        <h3 id="dueTodayCount">
-            📅 Due Today: 0 Tasks
-        </h3>
-
-    </div>
-
-    <!-- Progress Ring -->
-
-   <div class="progress-card">
-
-    <div class="progress-header">
-
-        <h3>
-            📈 Task Progress
-        </h3>
-
-        <span id="progressText">
-            0%
-        </span>
-
-    </div>
-
-    <div class="progress-bar">
-
-        <div
-            class="progress-fill"
-            id="progressFill">
-        </div>
-
-    </div>
-
-</div>
-
-    <!-- Task Input -->
-
-    <div class="task-input">
-
-        <input
-            type="text"
-            id="taskInput"
-            placeholder="Enter a new task...">
-
-        <div class="deadline-box">
-
-            <label>
-                Deadline
-            </label>
-
-            <input
-                type="datetime-local"
-                id="deadlineInput">
-
-        </div>
-
-        <button id="addBtn">
-            Add Task
-        </button>
-
-    </div>
-
-    <!-- Search -->
-
-    <div class="search-box">
-
-        <input
-            type="text"
-            id="searchInput"
-            placeholder="🔍 Search your tasks">
-
-    </div>
-
-    <!-- Filters -->
-
-    <div class="filters">
-
-        <button class="filter-btn active">
-            All
-        </button>
-
-        <button class="filter-btn">
-            Completed
-        </button>
-
-        <button class="filter-btn">
-            Pending
-        </button>
-
-    </div>
-
-    <!-- Tasks -->
-
-    <div class="task-section">
-
-        <h2>
-            <i class="fa-solid fa-clipboard-list"></i>
-            My Tasks
-        </h2>
-
-        <div id="taskList">
-
-            <!-- Tasks added dynamically -->
-
-        </div>
-
-    </div>
-
-</div>
-
-<script src="dashboard.js"></script>
-
+    <script src="dashboard.js"></script>
 </body>
 </html>
