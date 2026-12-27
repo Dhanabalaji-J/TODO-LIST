@@ -36,6 +36,13 @@ const corsOptions = {
 
 // Register CORS before parsers and API routes so OPTIONS preflights are answered.
 app.use(cors(corsOptions));
+app.use((req, res, next) => {
+    const startedAt = Date.now();
+    res.on("finish", () => {
+        console.log(`HTTP ${req.method} ${req.originalUrl} -> ${res.statusCode} (${Date.now() - startedAt}ms)`);
+    });
+    next();
+});
 app.use(express.json({ limit: "1mb" }));
 
 app.get("/", (req, res) => res.status(200).json({ message: "Todo API is running." }));
@@ -64,9 +71,14 @@ if (!process.env.JWT_SECRET) {
     process.exit(1);
 }
 
-mongoose.connect(process.env.MONGO_URI)
+mongoose.connect(process.env.MONGO_URI, {
+    dbName: "TodoList",
+    serverSelectionTimeoutMS: 10000,
+    connectTimeoutMS: 10000,
+    socketTimeoutMS: 45000
+})
     .then(() => {
-        console.log("MongoDB connected.");
+        console.log(`MongoDB connected. Database: ${mongoose.connection.name}`);
         app.listen(PORT, () => console.log(`Todo API listening on port ${PORT}`));
     })
     .catch(error => {
